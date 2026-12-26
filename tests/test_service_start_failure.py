@@ -7,17 +7,27 @@ from unittest.mock import MagicMock
 import pytest
 
 import autokey.gtkapp
-import autokey.qtapp
 from autokey.autokey_app import AutokeyApplication
 
 
-@pytest.mark.parametrize("front_end", [autokey.gtkapp.Application, autokey.qtapp.Application])
-def test_initialise_raises_the_service_start_error(front_end):
+def assert_initialise_raises_the_service_start_error(front_end):
     app = front_end.__new__(front_end)
     app.serviceError = RuntimeError("Object does not exist at path")
 
     with pytest.raises(RuntimeError, match="Object does not exist"):
         app.initialise()
+
+
+def test_gtk_initialise_raises_the_service_start_error():
+    assert_initialise_raises_the_service_start_error(autokey.gtkapp.Application)
+
+
+def test_qt_initialise_raises_the_service_start_error():
+    #  The Qt front end needs QScintilla, which isn't always installed
+    pytest.importorskip("PyQt5.Qsci")
+    import autokey.qtapp
+
+    assert_initialise_raises_the_service_start_error(autokey.qtapp.Application)
 
 
 def test_failed_service_start_is_recorded():
